@@ -1,6 +1,12 @@
 import requests
 from pathlib import Path
 
+def download_file(url: str, out: Path) -> None:
+    with requests.get(url, stream=True) as r:
+        with out.open("wb") as f:
+            for chunk in r.iter_content(chunk_size=1024 * 1024):
+                f.write(chunk)
+
 def download_month(year: int, month: int, dest_dir: Path) -> Path:
 
     file_name = f"yellow_tripdata_{year}-{month:02d}.parquet"
@@ -13,8 +19,7 @@ def download_month(year: int, month: int, dest_dir: Path) -> Path:
         return out
     
     print(f"Downloading {file_name}")
-    r = requests.get(url)
-    out.write_bytes(r.content)
+    download_file(url, out)
     print(f"Downloaded {file_name} successfully")
 
     return out
