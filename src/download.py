@@ -3,9 +3,12 @@ from pathlib import Path
 
 def download_file(url: str, out: Path) -> None:
     with requests.get(url, stream=True) as r:
-        with out.open("wb") as f:
+        tmp_file = out.with_name(out.name + ".part")
+        with tmp_file.open("wb") as f:
             for chunk in r.iter_content(chunk_size=1024 * 1024):
                 f.write(chunk)
+    tmp_file.replace(out)
+
 
 def download_month(year: int, month: int, dest_dir: Path) -> Path:
 
