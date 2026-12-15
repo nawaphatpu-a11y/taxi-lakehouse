@@ -3,6 +3,7 @@ from pathlib import Path
 
 def download_file(url: str, out: Path) -> None:
     with requests.get(url, stream=True) as r:
+        r.raise_for_status()
         tmp_file = out.with_name(out.name + ".part")
         with tmp_file.open("wb") as f:
             for chunk in r.iter_content(chunk_size=1024 * 1024):
@@ -11,7 +12,6 @@ def download_file(url: str, out: Path) -> None:
 
 
 def download_month(year: int, month: int, dest_dir: Path) -> Path:
-
     file_name = f"yellow_tripdata_{year}-{month:02d}.parquet"
     url = f"https://d37ci6vzurychx.cloudfront.net/trip-data/{file_name}"
     dest_dir.mkdir(parents=True, exist_ok=True)
